@@ -1,15 +1,14 @@
 @import "tailwindcss";
 
 /*
- * Site palette — White & Navy (client: white is the primary colour; the
- * earlier gold/red accents were hard on the eyes).
- * White surfaces everywhere, a barely-there cool grey for alternating
- * bands, deep navy for ink/footer/buttons and a calm steel-blue accent.
- * Blue is the complement of the logo's orange, so the logo stands out.
- * All text pairings pass WCAG AA (min 5.3:1).
+ * Site palette — Porcelain & Navy (client: white must stay the primary colour).
+ * Surfaces are a warm porcelain/alabaster family: still reads as white, but softer
+ * and richer than pure #FFFFFF — the classic premium real-estate pairing with navy.
+ * Deep navy ink, a calm steel-blue accent, warm hairlines.
+ * All text pairings pass WCAG AA (min 5.3:1) on the new surfaces.
  * Token names are kept from the original theme so components didn't need
  * renaming: "navy" = ink navy, "gold" = light accent (on dark & photos),
- * "gold-deep" = accent text on light, "ivory" = light grey band.
+ * "gold-deep" = accent text on light, "ivory" = light band.
  */
 @theme {
   --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
@@ -20,24 +19,86 @@
   --color-gold: #8BB8E8;        /* Light steel blue — accents on dark & photos (7.6 on navy) */
   --color-gold-light: #B3D1F1;
   --color-gold-deep: #1E5AA8;   /* Accent text & icons on light (6.0+ on all light surfaces) */
-  --color-ivory: #EAF0F8;       /* Soft blue tint — alternating sections (clearly distinct from white) */
-  --color-biscuit-deep: #E2EAF5; /* Deeper tint — emphasis bands */
-  --color-paper: #FFFFFF;       /* White — primary surface */
+  --color-ivory: #F3F0E9;       /* Warm alabaster — alternating sections (clearly distinct from paper) */
+  --color-biscuit-deep: #EAE5DA; /* Deeper tint — emphasis bands */
+  --color-paper: #FAF8F4;       /* Porcelain — primary surface: reads white, softer & richer than #FFF */
   --color-charcoal: #2B3440;    /* Body text */
   --color-muted: #5A6472;       /* Secondary text */
-  --color-line: #D8E1EC;        /* Hairlines */
+  --color-line: #E0DBCF;        /* Hairlines */
 
   /* Primary call-to-action button — white on navy-blue, 8.3:1 */
   --color-cta: #1E4E8C;
   --color-cta-hover: #173F73;
   --color-cta-text: #FFFFFF;
 
-  /* Navbar — white bar, navy text */
-  --color-nav-solid: #FFFFFF;
+  /* Navbar — porcelain bar, navy text */
+  --color-nav-solid: #FAF8F4;
   --color-nav-ink: #132339;
   --color-nav-accent: #1E5AA8;
 
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/*
+ * Palette themes — switched live by the navbar's dots (<html data-theme="…">).
+ * Each block re-tunes every surface & ink token, so utilities like bg-paper,
+ * text-navy, ring-line and bg-cta re-theme the whole site with no re-render.
+ * Default (no attribute) = the Royal Porcelain palette above.
+ * All accent-on-paper and white-on-cta pairings keep WCAG AA (4.5:1+).
+ */
+:root[data-theme='gold'] {
+  --color-navy: #241B0E;         /* Espresso ink */
+  --color-navy-2: #3A2C17;
+  --color-gold: #E5C97E;         /* Bright royal gold — accents on dark & photos */
+  --color-gold-light: #F0DCA6;
+  --color-gold-deep: #8A6A14;    /* Antique gold — accent text on light */
+  --color-ivory: #F4F0E3;
+  --color-biscuit-deep: #EFE7D2;
+  --color-paper: #FBF8F0;        /* Cream porcelain */
+  --color-charcoal: #3A3226;
+  --color-muted: #6B6250;
+  --color-line: #E6DFCB;
+  --color-cta: #6E5410;          /* Deep bronze button */
+  --color-cta-hover: #5A440C;
+  --color-nav-solid: #FBF8F0;
+  --color-nav-ink: #241B0E;
+  --color-nav-accent: #8A6A14;
+}
+:root[data-theme='emerald'] {
+  --color-navy: #0C231B;         /* Deep forest ink */
+  --color-navy-2: #17362B;
+  --color-gold: #8CCDB0;         /* Soft jade — accents on dark & photos */
+  --color-gold-light: #A9D9C2;
+  --color-gold-deep: #116B4C;    /* Emerald — accent text on light */
+  --color-ivory: #EEF5F0;
+  --color-biscuit-deep: #DFECE3;
+  --color-paper: #F8FBF8;        /* Mist porcelain */
+  --color-charcoal: #22332C;
+  --color-muted: #56655C;
+  --color-line: #D8E4DC;
+  --color-cta: #0E5A3F;          /* Dark emerald button */
+  --color-cta-hover: #0B4630;
+  --color-nav-solid: #F8FBF8;
+  --color-nav-ink: #0C231B;
+  --color-nav-accent: #116B4C;
+}
+:root[data-theme='burgundy'] {
+  --color-navy: #260F1A;         /* Wine ink */
+  --color-navy-2: #3A1A28;
+  --color-gold: #E8AEBB;         /* Rose — accents on dark & photos */
+  --color-gold-light: #F1C4CD;
+  --color-gold-deep: #A02840;    /* Burgundy — accent text on light */
+  --color-ivory: #F6EFED;
+  --color-biscuit-deep: #F0DFDD;
+  --color-paper: #FAF6F5;        /* Blush porcelain */
+  --color-charcoal: #362129;
+  --color-muted: #6B5A60;
+  --color-line: #E9DBD8;
+  --color-cta: #7E1F30;          /* Deep burgundy button */
+  --color-cta-hover: #641525;
+  --color-nav-solid: #FAF6F5;
+  --color-nav-ink: #260F1A;
+  --color-nav-accent: #A02840;
 }
 
 @layer base {
@@ -93,8 +154,11 @@
     @apply mx-auto w-full max-w-[1240px] px-5 sm:px-8 lg:px-12;
   }
 
+  /* Every content section owns a full screen: it fills the viewport (growing
+     taller only if its content needs it) with the content balanced in the middle,
+     so scrolling presents one complete section per screen. */
   .section {
-    @apply py-20 md:py-28 lg:py-32;
+    @apply flex min-h-svh flex-col justify-center py-20 md:py-28 lg:py-32;
   }
 
   /* Typography */
@@ -131,7 +195,7 @@
     @apply bg-cta text-cta-text hover:bg-cta-hover;
   }
   .btn-light {
-    @apply bg-white text-navy hover:bg-gold-light;
+    @apply bg-paper text-navy hover:bg-gold-light;
   }
   .btn-navy {
     @apply bg-navy text-white hover:bg-navy-2;
@@ -141,6 +205,51 @@
   }
   .btn-outline-dark {
     @apply border-navy/20 text-navy hover:border-navy hover:bg-navy hover:text-white;
+  }
+
+  /* Gilded frame — a 1px border that shimmers from accent to hairline.
+     Palette-aware: mixes the current accent into the current hairline colour.
+     Use instead of `ring-1 ring-line` on cards and photo frames. */
+  .gilt {
+    border: 1px solid transparent;
+    background:
+      linear-gradient(var(--color-paper), var(--color-paper)) padding-box,
+      linear-gradient(
+        150deg,
+        color-mix(in srgb, var(--color-gold-deep) 30%, var(--color-line)),
+        var(--color-line) 30%,
+        var(--color-line) 70%,
+        color-mix(in srgb, var(--color-gold-deep) 24%, var(--color-line))
+      ) border-box;
+    transition: background 0.5s ease-out-soft;
+  }
+  /* The gild brightens while the card is hovered (with .group) or focused */
+  .group:hover .gilt,
+  .gilt:hover,
+  .group:focus-within .gilt {
+    background:
+      linear-gradient(var(--color-paper), var(--color-paper)) padding-box,
+      linear-gradient(
+        150deg,
+        color-mix(in srgb, var(--color-gold-deep) 48%, var(--color-line)),
+        color-mix(in srgb, var(--color-gold-deep) 14%, var(--color-line)) 30%,
+        color-mix(in srgb, var(--color-gold-deep) 14%, var(--color-line)) 70%,
+        color-mix(in srgb, var(--color-gold-deep) 42%, var(--color-line))
+      ) border-box;
+  }
+
+  /* Glass sibling for dark sections: edge highlight that catches the light */
+  .gilt-glass {
+    border: 1px solid transparent;
+    background:
+      linear-gradient(rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.04)) padding-box,
+      linear-gradient(150deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.1) 30%, rgba(255, 255, 255, 0.1) 70%, rgba(255, 255, 255, 0.36)) border-box;
+    transition: background 0.5s ease-out-soft;
+  }
+  .group:hover .gilt-glass {
+    background:
+      linear-gradient(rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.04)) padding-box,
+      linear-gradient(150deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.16) 30%, rgba(255, 255, 255, 0.16) 70%, rgba(255, 255, 255, 0.55)) border-box;
   }
 
   .link-arrow {

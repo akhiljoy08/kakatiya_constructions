@@ -8,19 +8,17 @@ interface RevealProps {
   as?: 'div' | 'li' | 'article' | 'figure';
 }
 
-// Content "arrives" as it scrolls into view: it rises from below, tips up
-// from a slight 3D angle and comes into focus. Plays once. Motion's
-// reducedMotion="user" (set in App) leaves only the fade for visitors who
-// prefer less motion.
+// Content settles in as it scrolls into view: a quiet fade-up, nothing more.
+// Plays once. Motion's reducedMotion="user" (set in App) leaves only the fade
+// for visitors who prefer less motion.
 export const Reveal = ({ children, className, delay = 0, as = 'div' }: RevealProps) => {
   const Component = motion[as];
   return (
     <Component
-      initial={{ opacity: 0, y: 56, rotateX: 10, scale: 0.97, filter: 'blur(6px)', transformPerspective: 1200 }}
-      whileInView={{ opacity: 1, y: 0, rotateX: 0, scale: 1, filter: 'blur(0px)', transitionEnd: { filter: 'none' } }}
+      initial={{ opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.15 }}
-      transition={{ duration: 1, delay, ease: [0.22, 1, 0.36, 1] }}
-      style={{ transformOrigin: '50% 100%' }}
+      transition={{ duration: 0.7, delay, ease: [0.22, 1, 0.36, 1] }}
       className={className}
     >
       {children}
@@ -35,35 +33,22 @@ interface RevealImageProps {
   /** Look of the frame (radius, shadow, ring) — applied to the clipped layer */
   frameClassName?: string;
   delay?: number;
-  /** Corner radius in px, so the unveiling edge matches the frame */
-  radius?: number;
 }
 
-const unveilEase = [0.77, 0, 0.175, 1] as const;
 const settleEase = [0.22, 1, 0.36, 1] as const;
 
-// Photo "unveil": a curtain wipes upward while the photo settles from a
-// slight zoom.
-//
-// The in-view check sits on the outer, unclipped element and is handed to
-// the clipped layers through variants. (An element hidden by its own or an
-// ancestor's clip-path never counts as "in view", so observing the clipped
-// layer directly would leave the photo hidden forever.)
-export const RevealImage = ({ children, className = '', frameClassName = '', delay = 0, radius = 16 }: RevealImageProps) => (
+// Photo arrives with a soft fade while it settles from a whisper of zoom.
+export const RevealImage = ({ children, className = '', frameClassName = '', delay = 0 }: RevealImageProps) => (
   <motion.div initial="hidden" whileInView="shown" viewport={{ once: true, amount: 0.2 }} className={className}>
     <motion.div
       variants={{
-        hidden: { clipPath: `inset(100% 0% 0% 0% round ${radius}px)` },
-        shown: {
-          clipPath: `inset(0% 0% 0% 0% round ${radius}px)`,
-          transition: { duration: 1.2, delay, ease: unveilEase },
-          transitionEnd: { clipPath: 'none' }, // let the frame's shadow show again
-        },
+        hidden: { opacity: 0 },
+        shown: { opacity: 1, transition: { duration: 0.9, delay, ease: settleEase } },
       }}
       className={`absolute inset-0 overflow-hidden ${frameClassName}`}
     >
       <motion.div
-        variants={{ hidden: { scale: 1.25 }, shown: { scale: 1, transition: { duration: 1.8, delay, ease: settleEase } } }}
+        variants={{ hidden: { scale: 1.03 }, shown: { scale: 1, transition: { duration: 1.4, delay, ease: settleEase } } }}
         className="absolute inset-0"
       >
         {children}

@@ -11,8 +11,11 @@ import { Link } from 'react-router-dom';
  *    copy, always bottom-left over a soft corner gradient.
  *  - One glass control bar at the bottom centre: prev · numbered progress
  *    tabs · next · pause.
- *  - 3D depth transition; navigation is ignored mid-transition.
- *  - prefers-reduced-motion: plain crossfade, no zoom, no 3D.
+ *    On phones the bar sits below the frame so it never covers the artwork.
+ *  - Transition: zoom-out reveal (new slide fades in enlarged and soft, then
+ *    settles and sharpens; old slide eases back and dims). Navigation is
+ *    ignored mid-transition.
+ *  - prefers-reduced-motion: plain crossfade, no movement.
  */
 
 export type HeroSlideContent = {
@@ -31,6 +34,10 @@ export type HeroImageSlide = {
   alt: string;
   /** 'contain' = artwork with text (never cropped or zoomed); 'cover' = photo */
   fit?: 'contain' | 'cover';
+  /** Skip the Ken Burns zoom/drift (e.g. a cover image with text baked in) */
+  still?: boolean;
+  /** Horizontal anchor when the cover crop trims the sides (default centre) */
+  position?: 'left' | 'center' | 'right';
   /** Short name used by the slide tabs */
   name: string;
   content?: HeroSlideContent;
@@ -41,30 +48,37 @@ type Props = {
   interval?: number;
 };
 
-const TRANSITION_S = 1.3;
+const TRANSITION_S = 1.15;
 const glide = [0.65, 0, 0.35, 1] as const;
 const settle = [0.22, 1, 0.36, 1] as const;
+/** Slow start, long soft landing: reads as one smooth sweep */
+const sweep = [0.76, 0, 0.24, 1] as const;
 const pad = (n: number) => String(n).padStart(2, '0');
 
-const layer3d: Variants = {
-  enter: (dir: number) => ({ opacity: 0, x: `${4 * dir}%`, z: 70, rotateY: -5 * dir, zIndex: 2 }),
+// Zoom-out reveal: the incoming slide fades in slightly enlarged and soft, then
+// settles to its natural size and sharpens. The outgoing slide eases back and
+// dims underneath it. Nothing zooms while a slide is resting.
+const layerZoomOut: Variants = {
+  enter: { opacity: 0, scale: 1.18, filter: 'blur(8px) brightness(1.1)', zIndex: 2 },
   center: {
     opacity: 1,
-    x: '0%',
-    z: 0,
-    rotateY: 0,
+    scale: 1,
+    filter: 'blur(0px) brightness(1)',
     zIndex: 2,
-    transition: { default: { duration: TRANSITION_S, ease: glide }, opacity: { duration: TRANSITION_S * 0.6, ease: settle } },
+    transition: {
+      scale: { duration: TRANSITION_S * 1.3, ease: settle },
+      filter: { duration: TRANSITION_S, ease: settle },
+      opacity: { duration: TRANSITION_S * 0.6, ease: sweep },
+    },
   },
-  exit: (dir: number) => ({
+  // Stays full size (shrinking it would expose the frame's edges) and just dims
+  exit: {
     opacity: 1,
-    x: `${-4 * dir}%`,
-    z: -200,
-    rotateY: 7 * dir,
-    filter: 'brightness(0.6)',
+    scale: 1,
+    filter: 'blur(0px) brightness(0.55)',
     zIndex: 1,
-    transition: { duration: TRANSITION_S, ease: glide },
-  }),
+    transition: { duration: TRANSITION_S, ease: sweep },
+  },
 };
 const layerFade: Variants = {
   enter: { opacity: 0, zIndex: 2 },
@@ -119,7 +133,7 @@ export const HeroSlider = ({ slides, interval = 6500 }: Props) => {
   const nextRef = useRef(next);
   nextRef.current = next;
   useEffect(() => {
-    if (paused) return;
+    if (paused || n <= 1) return;
     let raf = 0;
     let last = performance.now();
     const tick = (t: number) => {
@@ -131,7 +145,7 @@ export const HeroSlider = ({ slides, interval = 6500 }: Props) => {
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [paused, progress, interval]);
+  }, [paused, progress, interval, n]);
 
   useEffect(() => {
     const onVis = () => setTabHidden(document.hidden);
@@ -141,12 +155,14 @@ export const HeroSlider = ({ slides, interval = 6500 }: Props) => {
 
   // Only the visible slide is in the DOM; warm the next one
   useEffect(() => {
+    if (n <= 1) return;
     const img = new Image();
     img.src = slides[(index + 1) % n].image;
   }, [index, n, slides]);
 
   const slide = slides[index];
   const contain = slide.fit === 'contain';
+  const still = contain || slide.still || reduce;
   const [dx, dy] = DRIFT[index % DRIFT.length];
   const hover = { onMouseEnter: () => setHovering(true), onMouseLeave: () => setHovering(false) };
   const roundBtn =
@@ -170,34 +186,39 @@ export const HeroSlider = ({ slides, interval = 6500 }: Props) => {
         swipeStart.current = null;
         if (Math.abs(d) > 50) (d < 0 ? next : prev)();
       }}
-      // Taller on phones so copy fits; the banner's 2:1 on desktop; never taller than the screen below the navbar
-      className="relative isolate aspect-[4/5] max-h-[calc(100svh-70px)] w-full overflow-hidden bg-navy sm:aspect-[16/10] md:max-h-[calc(100svh-82px)] lg:aspect-[2/1] xl:max-h-[calc(100svh-90px)]"
-      style={{ perspective: 1600 }}
+      className="relative w-full"
     >
+      {/* Phones: the banner at its own ratio, edge-to-edge and uncropped.
+          From sm up: the full screen below the navbar — the banner stays whole while a blurred
+          copy of it fills the spare space (no over-zoom, no lost edges). */}
+      <div className="relative isolate aspect-[1946/808] w-full overflow-hidden bg-navy sm:aspect-auto sm:h-[calc(100svh-70px)] md:h-[calc(100svh-82px)] xl:h-[calc(100svh-90px)]">
       {/* ---------- Image layers ---------- */}
       <AnimatePresence initial={false} custom={dir}>
         <motion.div
           key={slide.id}
           custom={dir}
-          variants={reduce ? layerFade : layer3d}
+          variants={reduce ? layerFade : layerZoomOut}
           initial="enter"
           animate="center"
           exit="exit"
           className="absolute inset-0 overflow-hidden will-change-transform"
-          style={{ backfaceVisibility: 'hidden' }}
         >
-          {/* Artwork that can't be cropped: fill any spare space with a soft blurred copy */}
-          {contain && <img src={slide.image} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full scale-110 object-cover blur-2xl brightness-90" />}
-          <motion.img
-            src={slide.image}
-            alt={slide.alt}
-            decoding="async"
-            fetchPriority={index === 0 ? 'high' : 'auto'}
-            initial={contain || reduce ? false : { scale: 1.02, x: '0%', y: '0%' }}
-            animate={contain || reduce ? undefined : { scale: 1.1, x: `${dx}%`, y: `${dy}%` }}
-            transition={{ duration: (interval + TRANSITION_S * 1000) / 1000, ease: 'linear' }}
-            className={`relative h-full w-full ${contain ? 'object-contain' : 'object-cover'}`}
-          />
+          <div className="absolute inset-0">
+            {/* Artwork that can't be cropped: fill any spare space with a soft blurred copy */}
+            {contain && (
+              <img src={slide.image} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full scale-110 object-cover blur-2xl brightness-75" />
+            )}
+            <motion.img
+              src={slide.image}
+              alt={slide.alt}
+              decoding="async"
+              fetchPriority={index === 0 ? 'high' : 'auto'}
+              initial={still ? false : { scale: 1.02, x: '0%', y: '0%' }}
+              animate={still ? undefined : { scale: 1.1, x: `${dx}%`, y: `${dy}%` }}
+              transition={{ duration: (interval + TRANSITION_S * 1000) / 1000, ease: 'linear' }}
+              className={`relative h-full w-full ${contain ? 'object-contain drop-shadow-[0_10px_40px_rgba(0,0,0,0.35)]' : `object-cover ${slide.position === 'left' ? 'object-left' : slide.position === 'right' ? 'object-right' : ''}`}`}
+            />
+          </div>
           {/* Readability for copy: darken only the bottom-left corner */}
           {slide.content && (
             <>
@@ -259,11 +280,12 @@ export const HeroSlider = ({ slides, interval = 6500 }: Props) => {
           </AnimatePresence>
         </div>
       </div>
+      </div>
 
-      {/* ---------- Glass control bar, bottom centre ---------- */}
+      {/* ---------- Control bar: below the banner on phones, glass overlay bottom centre from sm up ---------- */}
       <div
         {...hover}
-        className="absolute bottom-4 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1 rounded-full bg-navy/35 p-1 ring-1 ring-white/20 backdrop-blur-xl sm:bottom-6 sm:gap-2 sm:p-1.5"
+        className={`relative z-20 mx-auto mt-3 flex w-fit items-center gap-1 rounded-full bg-navy p-1 ring-1 ring-white/20 sm:absolute sm:bottom-6 sm:left-1/2 sm:mt-0 sm:-translate-x-1/2 sm:gap-2 sm:bg-navy/35 sm:p-1.5 sm:backdrop-blur-xl ${n <= 1 ? 'hidden' : ''}`}
       >
         <button type="button" onClick={prev} aria-label="Previous slide" className={roundBtn}>
           <ArrowLeft size={16} aria-hidden="true" />

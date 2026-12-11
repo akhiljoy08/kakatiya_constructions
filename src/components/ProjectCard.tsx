@@ -25,24 +25,24 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project, className = '
       whileInView="shown"
       viewport={{ once: true, amount: 0.15 }}
       variants={{
-        hidden: { opacity: 0, y: 60, rotateX: 8, transformPerspective: 1200 },
-        shown: { opacity: 1, y: 0, rotateX: 0, transition: { duration: 0.9, delay, ease: [0.22, 1, 0.36, 1] } },
+        hidden: { opacity: 0, y: 40 },
+        shown: { opacity: 1, y: 0, transition: { duration: 0.8, delay, ease: [0.22, 1, 0.36, 1] } },
       }}
       exit={{ opacity: 0, y: 12, transition: { duration: 0.3 } }}
       className={`group ${className}`}
     >
-      <TiltCard className="flex flex-col overflow-hidden rounded-2xl bg-paper shadow-[0_2px_6px_rgba(19,35,57,0.04),0_18px_40px_-24px_rgba(19,35,57,0.35)] ring-1 ring-line transition-shadow duration-500 group-hover:shadow-[0_2px_6px_rgba(19,35,57,0.05),0_34px_60px_-28px_rgba(19,35,57,0.5)]">
+      <TiltCard className="gilt flex flex-col overflow-hidden rounded-[20px] shadow-[0_1px_2px_rgba(19,35,57,0.04),0_12px_32px_-16px_rgba(19,35,57,0.18),0_28px_64px_-32px_rgba(19,35,57,0.35)] transition-shadow duration-500 group-hover:shadow-[0_1px_2px_rgba(19,35,57,0.05),0_16px_40px_-16px_rgba(19,35,57,0.22),0_44px_88px_-40px_rgba(19,35,57,0.5)]">
         <motion.div
           className="relative aspect-[4/3] overflow-hidden bg-line"
           variants={{
-            hidden: { clipPath: 'inset(100% 0% 0% 0%)' },
-            shown: { clipPath: 'inset(0% 0% 0% 0%)', transition: { duration: 1.1, delay: delay + 0.15, ease: [0.77, 0, 0.175, 1] } },
+            hidden: { opacity: 0 },
+            shown: { opacity: 1, transition: { duration: 0.9, delay: delay + 0.15, ease: [0.22, 1, 0.36, 1] } },
           }}
         >
           <motion.img
             variants={{
-              hidden: { scale: 1.2 },
-              shown: { scale: 1, transition: { duration: 1.6, delay: delay + 0.15, ease: [0.22, 1, 0.36, 1] } },
+              hidden: { scale: 1.06 },
+              shown: { scale: 1, transition: { duration: 1.4, delay: delay + 0.15, ease: [0.22, 1, 0.36, 1] } },
             }}
             src={project.image}
             alt={`${project.name}, ${project.location}`}
@@ -66,7 +66,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project, className = '
           </span>
         </motion.div>
 
-        <div className="flex flex-1 flex-col p-6">
+        <div className="flex flex-1 flex-col p-7">
           <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-gold-deep">
             <MapPin size={12} aria-hidden="true" />
             {project.location}
@@ -75,7 +75,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project, className = '
             {/* Stretched link: the whole card opens the project details page */}
             <Link
               to={`/projects/${project.id}`}
-              className="after:absolute after:inset-0 after:z-10 after:rounded-2xl after:content-[''] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-gold-deep"
+              className="after:absolute after:inset-0 after:z-10 after:rounded-[20px] after:content-[''] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-gold-deep"
             >
               {project.name}
             </Link>

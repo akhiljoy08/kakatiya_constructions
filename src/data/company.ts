@@ -1,7 +1,7 @@
 export const company = {
   name: 'Kakatiya Constructions',
   shortName: 'Kakatiya',
-  founded: 1995,
+  founded: 2010,
   city: 'Hyderabad',
   address: '123 Kakatiya Towers, Road No. 12, Banjara Hills, Hyderabad, Telangana 500034',
   phones: [

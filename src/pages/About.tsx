@@ -37,7 +37,7 @@ export const About = () => (
 
         <Reveal delay={0.1} className="lg:col-span-5 lg:col-start-8">
           <figure>
-            <div className="flex aspect-[4/3] items-center justify-center overflow-hidden rounded-2xl bg-white p-6 ring-1 ring-line lg:aspect-[4/5]">
+            <div className="gilt flex aspect-[4/3] items-center justify-center overflow-hidden rounded-[20px] bg-paper p-6 lg:aspect-[4/5]">
               <img
                 src={brandImage}
                 alt={`${company.name} — Building Trust Since 2012`}

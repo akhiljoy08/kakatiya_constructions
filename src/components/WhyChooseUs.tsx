@@ -60,7 +60,7 @@ export const WhyChooseUs = () => {
               as="li"
               key={feature.title}
               delay={(index % 3) * 0.08}
-              className="group relative flex flex-col rounded-2xl bg-white/[0.06] p-7 ring-1 ring-white/10 backdrop-blur-md transition-[translate,background-color,box-shadow] duration-500 ease-out-soft hover:-translate-y-1.5 hover:bg-white/[0.1] hover:shadow-[0_30px_60px_-30px_rgba(0,0,0,0.6)] md:p-8"
+              className="gilt-glass group relative flex flex-col rounded-[20px] bg-white/[0.06] p-7 backdrop-blur-md transition-[translate,background-color,box-shadow] duration-500 ease-out-soft hover:-translate-y-1.5 hover:bg-white/[0.1] hover:shadow-[0_30px_60px_-30px_rgba(0,0,0,0.6)] md:p-8"
             >
               {/* Accent bar that grows on hover */}
               <span aria-hidden="true" className="absolute inset-x-8 top-0 h-[3px] origin-left scale-x-0 rounded-b-full bg-gold transition-transform duration-500 ease-out-soft group-hover:scale-x-100" />

@@ -13,7 +13,7 @@ const inOut = [0.76, 0, 0.24, 1] as const;
 //   'iris'      a circle opens outward from the logo
 //   'blueprint' the skyline zooms past the viewer while the backdrop fades
 type ExitStyle = 'gates' | 'iris' | 'blueprint';
-const EXIT_STYLE = 'gates' as ExitStyle;
+const EXIT_STYLE = 'iris' as ExitStyle;
 
 // Shared exit for the text and decoration, so it clears before the reveal
 const fadeOut = { opacity: 0, filter: 'blur(6px)', transition: { duration: 0.45, ease } };

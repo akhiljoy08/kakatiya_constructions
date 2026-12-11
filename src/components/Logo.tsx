@@ -2,8 +2,8 @@ import React from 'react';
 import markImage from '../assets/kakatiya-mark.png';
 
 export const LogoMark = ({ className = "w-11 h-11" }: { className?: string }) => (
-  // KC towers with the Kakatiya gateway — white tile keeps the dark bars visible on navy
-  <span className={`${className} flex shrink-0 items-center justify-center rounded-sm bg-white p-1`}>
+  // KC towers with the Kakatiya gateway — porcelain tile keeps the dark bars visible on navy
+  <span className={`${className} flex shrink-0 items-center justify-center rounded-sm bg-paper p-1`}>
     <img src={markImage} alt="" aria-hidden="true" width={460} height={615} className="h-full w-full object-contain" />
   </span>
 );

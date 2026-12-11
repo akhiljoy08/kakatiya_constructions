@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Menu, X, Phone, Mail, MapPin } from 'lucide-react';
 import { Logo } from './Logo';
+import { ThemeSwitcher } from './ThemeSwitcher';
 import { setScrollLocked } from './SmoothScroll';
 import { motion, AnimatePresence } from 'motion/react';
 import { company, mapsUrl } from '../data/company';
@@ -66,10 +67,11 @@ export const Navbar = () => {
     };
   }, [isOpen]);
 
-  // Solid charcoal bar on every page, like the reference (the split hero has no photo behind the bar)
+  // Transparent glass over the home hero's banner at the very top (the artwork runs behind
+  // the bar); solid white bar once scrolled, with the menu open, or on every other page
   const atTop = !scrolled && !isOpen;
-  const overHero = false;
-  const solidBar = !overHero;
+  const overHero = location.pathname === '/';
+  const solidBar = !overHero || !atTop;
   // Compare with the query string so "Ongoing Projects" doesn't also light up "Our Projects"
   const currentPath = location.pathname + location.search;
 
@@ -104,8 +106,9 @@ export const Navbar = () => {
           <Logo size="lg" nameClass="text-current" tagClass="text-gold-deep" />
         </Link>
 
-        {/* Contact — right */}
-        <div className="flex flex-1 justify-end">
+        {/* Palette dots + Contact — right */}
+        <div className="flex flex-1 items-center justify-end gap-2 sm:gap-3">
+          <ThemeSwitcher />
           <Link to="/contact" className={`${pillClass} px-4 text-[13px] font-semibold tracking-[0.06em] sm:px-7 md:text-sm xl:px-8 xl:text-base`}>
             <Phone size={14} className="text-nav-accent sm:hidden" aria-hidden="true" />
             <span className="sr-only sm:not-sr-only">Contact Us</span>
